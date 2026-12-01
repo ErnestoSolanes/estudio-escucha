@@ -13,6 +13,12 @@
   var azarAuto = L.generador(L.semillaDe("auto-" + (params.get("id") || "0")));
   var narracion = null;
   var cache = {};
+  var bytesAzar = function (n) {
+    var b = new Uint8Array(n);
+    if (window.crypto && window.crypto.getRandomValues) { window.crypto.getRandomValues(b); }
+    else { for (var i = 0; i < n; i++) { b[i] = Math.floor(Math.random() * 256); } }
+    return b;
+  };
   var SVG_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
   var SVG_ALTAVOZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.7v2.1a7 7 0 0 1 0 13.2v2.1a9 9 0 0 0 0-17.4z"/></svg>';
 
@@ -159,7 +165,7 @@
   }
 
   function registrar(t, extra) {
-    var f = { id: datos.id, codigo: datos.codigo, modo: MODO, lista: sesion.lista,
+    var f = { id: datos.id, codigo: datos.codigo, asignacion: datos.asignacion, modo: MODO, lista: sesion.lista,
               orden_bloques: sesion.ordenBloques.join("-"), orden_botones: sesion.ordenBotones.join("-"),
               edad: datos.edad, dificultad_auditiva: datos.dificultad, auriculares: datos.auriculares,
               cuida_bebe: datos.bebe, familiar_autista: datos.familiar, comunicacion_familiar: datos.comunicacion,
@@ -208,7 +214,6 @@
 
   function formulario() {
     if (AUTO && PARAR === "formulario") { AUTO = false; }
-    var id = el("input", { type: "number", min: "0", step: "1", inputmode: "numeric" });
     var edad = el("input", { type: "number", min: "18", max: "99", inputmode: "numeric" });
     var dif = selector([["no", "No"], ["si", "Sí"]]);
     var aur = selector([["cascos", "Cascos que cubren la oreja"], ["boton", "Auriculares de botón o intraurales"],
@@ -224,10 +229,9 @@
     fam.addEventListener("change", function () { zonaCom.style.display = fam.value === "si" ? "" : "none"; });
     var aviso = el("p", { clase: "error" });
     var b = el("button", { clase: "principal", texto: "Continuar" });
-    var lab = MODO !== "linea";
     b.addEventListener("click", function () {
       var e = parseInt(edad.value, 10);
-      if ((lab && (id.value === "" || parseInt(id.value, 10) < 0)) || isNaN(e) || !dif.value || !aur.value ||
+      if (isNaN(e) || !dif.value || !aur.value ||
           !bebe.value || !fam.value || (fam.value === "si" && !com.value)) {
         aviso.textContent = "Complete todos los campos, por favor.";
         return;
@@ -239,19 +243,18 @@
       }
       datos = { edad: e, dificultad: dif.value, auriculares: aur.value, bebe: bebe.value, familiar: fam.value,
                 comunicacion: fam.value === "si" ? com.value : "" };
-      datos.codigo = Math.random().toString(36).slice(2, 10);
+      datos.codigo = L.nuevoCodigo(bytesAzar);
       b.disabled = true;
       b.textContent = "Preparando…";
-      var seguir = function (num) {
-        datos.id = num;
-        sesion = L.construirSesion(M, num, OPC);
+      obtenerCondicion(function (cnd, origen) {
+        var forzado = AUTO && params.get("id") !== null ? parseInt(params.get("id"), 10) : NaN;
+        datos.asignacion = isNaN(forzado) ? origen : "prueba";
+        datos.id = isNaN(forzado) ? L.idSesion(cnd, C.combinaciones, bytesAzar) : forzado;
+        sesion = L.construirSesion(M, datos.id, OPC);
         precargar([M.calibracion].concat(M.huggins.map(function (h) { return h.archivo; })), null, calibracion);
-      };
-      if (lab) { seguir(parseInt(id.value, 10)); } else { obtenerCondicion(function (cnd) { seguir(L.idDesdeCondicion(cnd, C.combinaciones, Math.random)); }); }
+      });
     });
-    var hijos = [el("h1", { texto: "Algunos datos sobre usted" })];
-    if (lab) { hijos.push(campo("Número de participante (lo indica el experimentador)", id)); }
-    hijos = hijos.concat([
+    var hijos = [el("h1", { texto: "Algunos datos sobre usted" })].concat([
       campo("Edad", edad),
       campo("¿Tiene alguna dificultad auditiva diagnosticada?", dif),
       campo("¿Qué va a usar para escuchar?", aur),
@@ -263,22 +266,30 @@
       zonaCom, aviso, el("div", { clase: "acciones" }, [b])]);
     pantalla(hijos);
     if (AUTO) {
-      id.value = params.get("id") || "0"; edad.value = "30"; dif.value = "no"; aur.value = "cascos";
+      edad.value = "30"; dif.value = "no"; aur.value = "cascos";
       bebe.value = "no"; fam.value = "si"; fam.dispatchEvent(new Event("change")); com.value = "palabras";
       b.click();
     }
   }
 
   function obtenerCondicion(cb) {
-    var azar = function () { cb(Math.floor(Math.random() * C.combinaciones)); };
+    var azar = function () {
+      var tope = 256 - (256 % C.combinaciones), x = bytesAzar(1)[0];
+      while (x >= tope) { x = bytesAzar(1)[0]; }
+      cb(x % C.combinaciones, "azar");
+    };
     if (!C.datapipe_id || (AUTO && !ENVIAR_EN_AUTO)) { azar(); return; }
+    var hecho = false;
+    var una = function (f) { return function (x) { if (!hecho) { hecho = true; f(x); } }; };
+    var porAzar = una(azar);
+    setTimeout(porAzar, 10000);
     fetch("https://pipe.jspsych.org/api/condition/", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "*/*" },
       body: JSON.stringify({ experimentID: C.datapipe_id })
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    }).then(function (r) { return r.json(); }).then(una(function (j) {
       var c = parseInt(j.condition, 10);
-      if (isNaN(c)) { azar(); } else { cb(c % C.combinaciones); }
-    }).catch(azar);
+      if (isNaN(c)) { azar(); } else { cb(c % C.combinaciones, "datapipe"); }
+    })).catch(porAzar);
   }
 
   function calibracion() {
@@ -448,7 +459,9 @@
       method: "POST", headers: { "Content-Type": "application/json", Accept: "*/*" },
       body: JSON.stringify({ experimentID: C.datapipe_id, filename: nombreFichero, data: csv })
     }).then(function (r) {
-      if (!r.ok) { throw new Error(String(r.status)); }
+      if (!r.ok) {
+        return r.text().then(function (t) { throw new Error(r.status + (t ? " " + t.slice(0, 200) : "")); });
+      }
       estado.textContent = "Sus respuestas se han enviado correctamente. Ya puede cerrar esta ventana.";
       estado.setAttribute("data-envio", "ok");
     }).catch(function (err) {
@@ -463,15 +476,17 @@
     filas.forEach(function (f) { f.huggins_aciertos = hugAciertos; f.huggins_aprobado = aprobado; });
     var csv = L.aCSV(filas);
     var prefijo = AUTO ? "PRUEBA_" : "";
-    var nombreFichero = prefijo + "G2C3_fam_" + (MODO === "linea" ? datos.codigo : "participante_" + datos.id) + ".csv";
+    var nombreFichero = prefijo + "G2C3_fam_" + datos.codigo + ".csv";
     try { localStorage.setItem("G2C3_fam_" + datos.codigo + "_csv", csv); } catch (e) {}
     var estado = el("p", { clase: "nota", id: "estado-envio" });
     var bDesc = el("button", { clase: "secundario", texto: "Guardar una copia de los datos", onclick: function () { descargar(csv, nombreFichero); } });
-    pantalla(cabecera(T.final, "final").concat([estado,
+    var codigo = el("p", { clase: "nota", texto: "Su código de participación es " + datos.codigo + ". Consérvelo si en algún momento quiere retirar sus datos del estudio." });
+    pantalla(cabecera(T.final, "final").concat([codigo, estado,
       el("div", { clase: "acciones" }, [MODO === "linea" ? null : bDesc, el("button", { clase: "enlace", texto: "Créditos", onclick: creditos })]),
       el("pre", { id: "csv", clase: AUTO ? "" : "oculto", texto: csv })]));
     relleno.style.width = "100%";
-    if (MODO === "linea" && C.datapipe_id && (!AUTO || ENVIAR_EN_AUTO)) {
+    if (C.datapipe_id && (!AUTO || ENVIAR_EN_AUTO)) {
+      if (MODO !== "linea") { descargar(csv, nombreFichero); }
       enviar(csv, nombreFichero, estado, bDesc);
     } else if (!AUTO) {
       descargar(csv, nombreFichero);

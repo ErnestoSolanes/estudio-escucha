@@ -1,6 +1,6 @@
 var CONFIG = {
   modo: "linea",
-  datapipe_id: "TU_EXPERIMENT_ID",
+  datapipe_id: "lfGgUOLV850c",
   pasadas_familiarizacion: 3,
   ejemplos_por_etiqueta: 4,
   combinaciones: 20,

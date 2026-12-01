@@ -44,6 +44,20 @@
     return condicion + nCombinaciones * (1 + Math.floor(azar() * 49999));
   }
 
+  var ALFABETO = "23456789abcdefghjkmnpqrstuvwxyz";
+
+  function nuevoCodigo(bytes) {
+    var b = bytes(12), s = "";
+    for (var i = 0; i < 12; i++) { s += ALFABETO.charAt(b[i] % 31); }
+    return s;
+  }
+
+  function idSesion(condicion, nCombinaciones, bytes) {
+    var b = bytes(4);
+    var k = ((b[0] << 16) | (b[1] << 8) | b[2]) * 64 + (b[3] & 63);
+    return condicion + nCombinaciones * (1 + (k % 50000000));
+  }
+
   function construirSesion(M, id, opciones) {
     opciones = opciones || {};
     var pasadas = opciones.pasadas || M.pasadas_familiarizacion;
@@ -89,7 +103,7 @@
     return { lista: as.lista, ordenBloques: as.ordenBloques, ordenBotones: as.ordenBotones, ensayos: ensayos };
   }
 
-  var COLUMNAS = ["id", "codigo", "modo", "lista", "orden_bloques", "orden_botones", "edad", "dificultad_auditiva",
+  var COLUMNAS = ["id", "codigo", "asignacion", "modo", "lista", "orden_bloques", "orden_botones", "edad", "dificultad_auditiva",
                   "auriculares", "cuida_bebe", "familiar_autista", "comunicacion_familiar",
                   "fase", "bloque", "comunicador", "pasada", "ensayo", "clip_id", "condicion", "etiqueta",
                   "respuesta", "correcto", "confianza", "rt_ms", "reescucha", "archivo", "huggins_aciertos",
@@ -109,6 +123,6 @@
   }
 
   var api = { generador: generador, semillaDe: semillaDe, barajar: barajar, asignacion: asignacion,
-              idDesdeCondicion: idDesdeCondicion, construirSesion: construirSesion, aCSV: aCSV, COLUMNAS: COLUMNAS };
+              idDesdeCondicion: idDesdeCondicion, nuevoCodigo: nuevoCodigo, idSesion: idSesion, construirSesion: construirSesion, aCSV: aCSV, COLUMNAS: COLUMNAS };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; } else { raiz.Logica = api; }
 })(this);
