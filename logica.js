@@ -106,7 +106,7 @@
   var COLUMNAS = ["id", "codigo", "asignacion", "modo", "lista", "orden_bloques", "orden_botones", "edad", "dificultad_auditiva",
                   "auriculares", "cuida_bebe", "familiar_autista", "comunicacion_familiar",
                   "fase", "bloque", "comunicador", "pasada", "ensayo", "clip_id", "condicion", "etiqueta",
-                  "respuesta", "correcto", "confianza", "rt_ms", "reescucha", "archivo", "huggins_aciertos",
+                  "respuesta", "correcto", "confianza", "rt_ms", "reescucha", "error_audio", "archivo", "huggins_aciertos",
                   "huggins_aprobado", "version_estimulos", "fecha_hora"];
 
   function campoCSV(x) {

@@ -13,6 +13,7 @@
   var azarAuto = L.generador(L.semillaDe("auto-" + (params.get("id") || "0")));
   var narracion = null;
   var cache = {};
+  var sonando = null;
   var bytesAzar = function (n) {
     var b = new Uint8Array(n);
     if (window.crypto && window.crypto.getRandomValues) { window.crypto.getRandomValues(b); }
@@ -60,24 +61,29 @@
       (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 768);
   }
 
+  function bajar(f, intentos) {
+    return fetch(f).then(function (r) {
+      if (!r.ok) { throw new Error(String(r.status)); }
+      return r.blob();
+    }).then(function (b) {
+      if (!cache[f]) { cache[f] = URL.createObjectURL(b); }
+    }).catch(function () {
+      if (intentos > 1) { return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return bajar(f, intentos - 1); }); }
+      return null;
+    });
+  }
+
   function precargar(archivos, alProgreso, alFin) {
     var pendientes = archivos.filter(function (f, i) { return f && archivos.indexOf(f) === i && !cache[f]; });
     var total = pendientes.length, hechos = 0, terminado = false;
     var fin = function () { if (!terminado) { terminado = true; alFin(); } };
-    if (!total || AUTO) { fin(); return; }
+    if (!total || AUTO || window.location.protocol === "file:") { fin(); return; }
     pendientes.forEach(function (f) {
-      var a = new Audio();
-      a.preload = "auto";
-      var listo = function () {
+      bajar(f, 3).then(function () {
         hechos += 1;
         if (alProgreso) { alProgreso(hechos, total); }
         if (hechos >= total) { fin(); }
-      };
-      a.addEventListener("canplaythrough", listo, { once: true });
-      a.addEventListener("error", listo, { once: true });
-      a.src = f;
-      a.load();
-      cache[f] = a;
+      });
     });
     setTimeout(fin, 30000);
   }
@@ -86,21 +92,46 @@
     return sesion.ensayos.filter(function (t) { return t.bloque === bloque && t.archivo; }).map(function (t) { return t.archivo; });
   }
 
-  function reproducir(archivo, fin, alError) {
-    if (AUTO) { setTimeout(fin, 1); return; }
-    var a = cache[archivo] || new Audio(archivo);
-    cache[archivo] = a;
-    var hecho = false;
-    a.onended = function () { if (!hecho) { hecho = true; fin(); } };
-    a.onerror = function () { if (alError) { alError(); } };
-    try { a.currentTime = 0; } catch (e) { a.src = archivo; }
-    var p = a.play();
-    if (p && p.catch) { p.catch(function () { if (alError) { alError(); } }); }
+  function soltar(a) {
+    a.onended = null;
+    a.onerror = null;
+    try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { return; }
   }
 
-  function botonPlay(archivo, alTerminar, etiquetaAccesible) {
+  function reproducir(archivo, fin, alError) {
+    if (AUTO) { setTimeout(fin, 1); return; }
+    if (sonando) { soltar(sonando); sonando = null; }
+    var desdeCache = !!cache[archivo];
+    var a = new Audio(desdeCache ? cache[archivo] : archivo);
+    var cerrado = false;
+    sonando = a;
+    var cerrar = function () {
+      if (cerrado) { return false; }
+      cerrado = true;
+      soltar(a);
+      if (sonando === a) { sonando = null; }
+      return true;
+    };
+    a.onended = function () { if (cerrar()) { fin(); } };
+    var fallo = function () {
+      if (!cerrar()) { return; }
+      if (desdeCache && cache[archivo]) { URL.revokeObjectURL(cache[archivo]); delete cache[archivo]; }
+      if (alError) { alError(); }
+    };
+    a.onerror = fallo;
+    var p = a.play();
+    if (p && p.catch) { p.catch(fallo); }
+  }
+
+  function botonPlay(archivo, alTerminar, etiquetaAccesible, alRendirse) {
     var aviso = el("p", { clase: "aviso-audio" });
     var b = el("button", { clase: "play", "aria-label": etiquetaAccesible || "Escuchar", html: SVG_PLAY });
+    var fallos = 0;
+    var saltar = el("button", { clase: "secundario oculto", texto: "Continuar sin este sonido", onclick: function () {
+      saltar.disabled = true;
+      b.disabled = true;
+      if (alRendirse) { alRendirse(); }
+    } });
     b.addEventListener("click", function () {
       b.disabled = true;
       b.classList.add("sonando");
@@ -109,12 +140,26 @@
         b.classList.remove("sonando");
         alTerminar();
       }, function () {
+        fallos += 1;
         b.classList.remove("sonando");
         b.disabled = false;
         aviso.textContent = "No se ha podido reproducir el sonido. Pulse de nuevo.";
+        if (fallos >= 3 && alRendirse) {
+          aviso.textContent = "Este sonido no se ha podido reproducir. Puede intentarlo otra vez o continuar con el siguiente.";
+          saltar.classList.remove("oculto");
+        }
       });
     });
-    return { boton: b, nodo: el("div", { clase: "zona-play" }, [b, aviso]) };
+    return { boton: b, nodo: el("div", { clase: "zona-play" }, [b, aviso, saltar]) };
+  }
+
+  function sinSonido(t, extra) {
+    return function () {
+      var f = { error_audio: 1 };
+      Object.keys(extra || {}).forEach(function (k) { f[k] = extra[k]; });
+      registrar(t, f);
+      siguiente();
+    };
   }
 
   function textoPlano(bloque) {
@@ -294,7 +339,8 @@
 
   function calibracion() {
     var sig = el("button", { clase: "principal", texto: "Continuar", disabled: "true", onclick: instruccionesHuggins });
-    var p = botonPlay(M.calibracion, function () { sig.disabled = false; p.boton.disabled = false; }, "Escuchar el sonido de referencia");
+    var p = botonPlay(M.calibracion, function () { sig.disabled = false; p.boton.disabled = false; }, "Escuchar el sonido de referencia",
+                      function () { sig.disabled = false; });
     pantalla([el("h1", { texto: "Ajuste del volumen" }),
       el("p", { texto: "Póngase los auriculares. Pulse el botón y ajuste el volumen del ordenador para que el ruido se oiga con claridad pero resulte cómodo. Puede escucharlo las veces que quiera. Después no cambie el volumen." }),
       p.nodo, el("div", { clase: "acciones" }, [sig])]);
@@ -331,7 +377,7 @@
     var p = botonPlay(t.archivo, function () {
       t0 = performance.now();
       opciones.forEach(function (o) { o.disabled = false; });
-    }, "Escuchar los tres ruidos");
+    }, "Escuchar los tres ruidos", sinSonido(t, { respuesta: "", correcto: 0 }));
     pantalla([etiquetaFase("Comprobación de auriculares · " + t.ensayo + " de " + M.huggins.length),
       el("h2", { texto: "¿En qué ruido había un tono?" }), p.nodo, el("div", { clase: "opciones" }, opciones)]);
     if (AUTO) { p.boton.click(); setTimeout(function () { opciones[t.correcto_huggins - 1].click(); }, 3); }
@@ -355,7 +401,7 @@
       registrar(t, {});
       siguiente();
     } });
-    var p = botonPlay(t.archivo, function () { sig.disabled = false; p.boton.disabled = false; }, "Escuchar el ejemplo");
+    var p = botonPlay(t.archivo, function () { sig.disabled = false; p.boton.disabled = false; }, "Escuchar el ejemplo", sinSonido(t));
     pantalla([etiquetaFase(t.alias + " · ejemplos"),
       el("h2", { texto: "Así suena un sonido de " + nombre(t.etiqueta).toLowerCase() }),
       el("div", { clase: "chip", texto: nombre(t.etiqueta) + " · ejemplo " + t.ensayo + " de " + t.total_ejemplos }),
@@ -401,7 +447,7 @@
         }, function () { setTimeout(siguiente, 350); });
       }
     });
-    var p = botonPlay(t.archivo, function () { t0 = performance.now(); botones.forEach(function (b) { b.disabled = false; }); });
+    var p = botonPlay(t.archivo, function () { t0 = performance.now(); botones.forEach(function (b) { b.disabled = false; }); }, "Escuchar", sinSonido(t));
     var marcador = el("span", { texto: "Aciertos: " + famAciertos + " de " + famHechos });
     var barraAciertos = el("span", { clase: "relleno-aciertos" });
     barraAciertos.style.width = famHechos ? Math.round(100 * famAciertos / famHechos) + "%" : "0%";
@@ -434,7 +480,7 @@
       zonaConf.appendChild(el("div", { clase: "niveles" }, niveles));
       if (AUTO) { setTimeout(function () { niveles[Math.floor(azarAuto() * 4)].click(); }, 1); }
     });
-    var p = botonPlay(t.archivo, function () { t0 = performance.now(); botones.forEach(function (b) { b.disabled = false; }); });
+    var p = botonPlay(t.archivo, function () { t0 = performance.now(); botones.forEach(function (b) { b.disabled = false; }); }, "Escuchar", sinSonido(t));
     pantalla([etiquetaFase(t.alias + " · prueba " + t.ensayo + " de " + total), p.nodo,
       el("div", { clase: "opciones" }, botones), zonaConf]);
     if (AUTO) { p.boton.click(); setTimeout(function () { respuestaAuto(t, botones); }, 3); }
