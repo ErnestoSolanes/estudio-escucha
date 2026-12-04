@@ -572,7 +572,7 @@
     var actual = raiz.firstChild;
     var volver = el("button", { clase: "secundario", texto: "Volver", onclick: function () { pararNarracion(); raiz.innerHTML = ""; raiz.appendChild(actual); } });
     pantalla([el("h1", { texto: "Créditos" }),
-      el("p", { texto: "Los sonidos proceden de la base de datos ReCANVo (Johnson, Narain, Quatieri, Maes y Picard, 2023), publicada en Zenodo con licencia Creative Commons Reconocimiento 4.0 (CC BY 4.0). Algunos se han procesado con los supresores de ruido DeepFilterNet3, Demucs y MetricGAN+, y con el códec Opus." }),
+      el("p", { texto: "Los sonidos proceden de la base de datos ReCANVo (Johnson, Narain, Quatieri, Maes y Picard, 2023), publicada en Zenodo con licencia Creative Commons Reconocimiento 3.0 Estados Unidos (CC BY 3.0 US). Algunos se han procesado con los supresores de ruido DeepFilterNet3, Demucs y MetricGAN+, y con el códec Opus." }),
       el("p", { texto: "Estudio desarrollado en el Instituto de Diseño y Fabricación de la " + C.institucion + "." }),
       el("div", { clase: "acciones" }, [volver])]);
   }

@@ -70,7 +70,7 @@ Después se abre http://localhost:8000. Con http://localhost:8000/?auto=1 la ses
 
 ## Sonidos y créditos
 
-Las vocalizaciones proceden de la base de datos ReCANVo (Johnson, Narain, Quatieri, Maes y Picard, 2023), publicada en Zenodo con licencia Creative Commons Reconocimiento 4.0 (CC BY 4.0). Para este estudio se han procesado con los supresores de ruido DeepFilterNet3, Demucs y MetricGAN+ y con el códec Opus, y se han ajustado a un nivel sonoro común. Los tonos de la comprobación de auriculares y el sonido de referencia del volumen se han generado para el estudio. Las locuciones se han sintetizado con el modelo XTTS-v2 de Coqui.
+Las vocalizaciones proceden de la base de datos ReCANVo (Johnson, Narain, Quatieri, Maes y Picard, 2023), publicada en Zenodo con licencia Creative Commons Reconocimiento 3.0 Estados Unidos (CC BY 3.0 US). Para este estudio se han procesado con los supresores de ruido DeepFilterNet3, Demucs y MetricGAN+ y con el códec Opus, y se han ajustado a un nivel sonoro común. Los tonos de la comprobación de auriculares y el sonido de referencia del volumen se han generado para el estudio. Las locuciones se han sintetizado con el modelo XTTS-v2 de Coqui.
 
 ## Contacto
 
@@ -78,4 +78,4 @@ J. Ernesto Solanes, Instituto de Diseño y Fabricación, Universitat Politècnic
 
 ## English summary
 
-This repository hosts the web application of a listening experiment run at the Universitat Politècnica de València. Participants learn to recognise real nonverbal vocalisations of minimally speaking autistic communicators and then identify new ones, presented either unprocessed or after neural noise suppression or Opus coding. The study asks whether noise suppression, which is trained mostly on speech, makes these vocalisations harder to recognise for listeners who have just learned them. The application is a dependency-free static page. Sounds come from the ReCANVo dataset (CC BY 4.0). Participation will open after approval by the university's ethics committee.
+This repository hosts the web application of a listening experiment run at the Universitat Politècnica de València. Participants learn to recognise real nonverbal vocalisations of minimally speaking autistic communicators and then identify new ones, presented either unprocessed or after neural noise suppression or Opus coding. The study asks whether noise suppression, which is trained mostly on speech, makes these vocalisations harder to recognise for listeners who have just learned them. The application is a dependency-free static page. Sounds come from the ReCANVo dataset (CC BY 3.0 US). Participation will open after approval by the university's ethics committee.
