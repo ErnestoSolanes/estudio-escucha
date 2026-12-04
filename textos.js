@@ -4,13 +4,13 @@ var TEXTOS = {
     parrafos: [
       "Gracias por su interés. Este estudio forma parte de una investigación de la Universitat Politècnica de València sobre cómo afectan las tecnologías de reducción de ruido, como las que usan las videollamadas o algunos audífonos, a los sonidos con los que se comunican personas que hablan muy poco o nada.",
       "Escuchará sonidos reales de dos personas que se comunican sin palabras. Primero aprenderá a distinguir si un sonido expresa alegría o frustración, y después le pediremos que los reconozca. Algunos sonidos habrán pasado por un procesado de audio. No hay respuestas buenas ni malas, nos interesa cómo los percibe.",
-      "La sesión dura unos veinte minutos. Necesita auriculares y un lugar tranquilo. Su participación es voluntaria y anónima, y puede dejarla en cualquier momento."
+      "La sesión dura unos quince minutos. Necesita auriculares y un lugar tranquilo. Su participación es voluntaria y anónima, y puede dejarla en cualquier momento."
     ]
   },
   auriculares: {
     titulo: "Comprobación de auriculares",
     parrafos: [
-      "Oirá tres ruidos seguidos. En uno de ellos hay un tono débil escondido dentro del ruido. Indique en cuál de los tres lo ha oído.",
+      "Oirá tres ruidos seguidos. En uno de ellos hay un pitido suave escondido dentro del ruido, como un silbido lejano. Indique en cuál de los tres lo ha oído.",
       "Esta prueba solo funciona con auriculares. Si no oye ningún tono, elija el que le parezca y continúe."
     ]
   },
@@ -25,7 +25,7 @@ var TEXTOS = {
     titulo: "{alias}, prueba",
     parrafos: [
       "Ahora oirá otros sonidos de la misma persona, grabados otros días. Algunos pueden sonar distintos porque han pasado por un procesado de audio.",
-      "Ya no le diremos si acierta. Después de cada respuesta, indique qué seguridad tiene."
+      "Ya no le diremos si acierta. Si no sabe la respuesta, elija la que le parezca. Después indique qué seguridad tiene. Si en algún sonido no oye ninguna voz, marque la casilla correspondiente."
     ]
   },
   final: {

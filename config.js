@@ -1,10 +1,10 @@
 var CONFIG = {
   modo: "linea",
   datapipe_id: "lfGgUOLV850c",
-  pasadas_familiarizacion: 3,
+  pasadas_familiarizacion: 1,
   ejemplos_por_etiqueta: 4,
   combinaciones: 20,
-  duracion_estimada_min: 20,
+  duracion_estimada_min: 15,
   institucion: "Universitat Politècnica de València",
   contacto: "esolanes@idf.upv.es",
   logos: [

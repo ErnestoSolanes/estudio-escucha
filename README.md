@@ -14,20 +14,20 @@ Nuestra línea de investigación estudia si esto ocurre y en qué medida. Una pa
 
 ## Qué hace el participante
 
-La sesión dura unos veinte minutos y se hace en un ordenador con auriculares. La aplicación no funciona en móviles ni en tabletas.
+La sesión dura unos quince minutos y se hace en un ordenador con auriculares. La aplicación no funciona en móviles ni en tabletas.
 
 1. Lee la información del estudio y da su consentimiento.
 2. Responde a unas preguntas breves sobre su edad, su audición, los auriculares que usa y su experiencia con bebés y con personas autistas. Las preguntas sobre experiencia admiten la respuesta "prefiero no responder".
 3. Ajusta el volumen con un sonido de referencia.
 4. Hace una comprobación de auriculares basada en el tono de Huggins, un tono que solo se percibe cuando cada oído recibe una señal distinta.
-5. Conoce a la primera persona. Escucha ejemplos de sus sonidos de alegría y de frustración, practica con respuesta inmediata y después identifica sonidos nuevos sin saber si acierta, indicando en cada uno su grado de seguridad.
+5. Conoce a la primera persona. Escucha ejemplos de sus sonidos de alegría y de frustración, practica con respuesta inmediata y después identifica sonidos nuevos sin saber si acierta, indicando en cada uno su grado de seguridad y si no ha oído ninguna voz.
 6. Hace un descanso y repite el paso anterior con la segunda persona.
 
 ## Diseño del experimento
 
 Cada sonido de la fase de prueba se presenta en una de cinco versiones. Una es el sonido original, tres son el resultado de pasarlo por tres supresores de ruido distintos y la quinta es el sonido comprimido con el códec Opus, que sirve de referencia de un procesado habitual en las comunicaciones. Las versiones se reparten en cinco listas siguiendo un cuadrado latino, de modo que cada participante oye cada sonido una sola vez y todos los sonidos aparecen en todas sus versiones a lo largo de las listas.
 
-El orden de las dos personas y la posición de los botones de respuesta también se alternan. Las cinco listas, los dos órdenes y las dos posiciones dan veinte combinaciones, que se asignan de forma rotatoria a medida que llegan los participantes. Todos los sonidos se presentan al mismo nivel sonoro, sin limitar los picos, para que el volumen no favorezca a ninguna versión.
+El orden de las dos personas y la posición de los botones de respuesta también se alternan. Las cinco listas, los dos órdenes y las dos posiciones dan veinte combinaciones, que se asignan de forma rotatoria a medida que llegan los participantes. Todos los sonidos se presentan al mismo nivel sonoro, sin limitar los picos, para que el volumen no favorezca a ninguna versión. Los sonidos de alegría y de frustración de cada persona se eligen con duraciones parecidas, para que la duración no delate de qué tipo es cada uno.
 
 El protocolo y el plan de análisis se fijan antes de empezar la recogida de datos.
 

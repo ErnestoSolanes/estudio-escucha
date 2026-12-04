@@ -467,22 +467,30 @@
     var total = sesion.ensayos.filter(function (x) { return x.fase === "prueba" && x.bloque === t.bloque; }).length;
     var t0 = 0;
     var zonaConf = el("div", { clase: "confianza" });
+    var casilla = el("input", { type: "checkbox", id: "sin-voz" });
+    casilla.disabled = true;
+    var zonaVoz = el("label", { clase: "casilla", "for": "sin-voz" }, [casilla, el("span", { texto: "No he oído ninguna voz" })]);
     var botones = botonesRespuesta(function (resp) {
       var rt = Math.round(performance.now() - t0);
       botones.forEach(function (b) { b.disabled = true; b.classList.toggle("elegida", b.getAttribute("data-etiqueta") === resp); });
-      var niveles = ["Al azar", "Poco seguro", "Bastante seguro", "Muy seguro"].map(function (txt, i) {
+      var niveles = ["No lo sé, he respondido al azar", "Poco seguro", "Bastante seguro", "Muy seguro"].map(function (txt, i) {
         return el("button", { clase: "nivel", html: "<b>" + (i + 1) + "</b><span>" + txt + "</span>", onclick: function () {
-          registrar(t, { respuesta: resp, correcto: resp === t.etiqueta ? 1 : 0, confianza: i + 1, rt_ms: rt });
+          registrar(t, { respuesta: resp, correcto: resp === t.etiqueta ? 1 : 0, confianza: i + 1, rt_ms: rt,
+                         sin_voz: casilla.checked ? 1 : 0 });
           siguiente();
         } });
       });
       zonaConf.appendChild(el("p", { clase: "pregunta", texto: "¿Qué seguridad tiene en su respuesta?" }));
       zonaConf.appendChild(el("div", { clase: "niveles" }, niveles));
-      if (AUTO) { setTimeout(function () { niveles[Math.floor(azarAuto() * 4)].click(); }, 1); }
+      if (AUTO) { setTimeout(function () { casilla.checked = azarAuto() < 0.1; niveles[Math.floor(azarAuto() * 4)].click(); }, 1); }
     });
-    var p = botonPlay(t.archivo, function () { t0 = performance.now(); botones.forEach(function (b) { b.disabled = false; }); }, "Escuchar", sinSonido(t));
+    var p = botonPlay(t.archivo, function () {
+      t0 = performance.now();
+      botones.forEach(function (b) { b.disabled = false; });
+      casilla.disabled = false;
+    }, "Escuchar", sinSonido(t));
     pantalla([etiquetaFase(t.alias + " · prueba " + t.ensayo + " de " + total), p.nodo,
-      el("div", { clase: "opciones" }, botones), zonaConf]);
+      el("div", { clase: "opciones" }, botones), zonaVoz, zonaConf]);
     if (AUTO) { p.boton.click(); setTimeout(function () { respuestaAuto(t, botones); }, 3); }
   }
 

@@ -71,11 +71,13 @@
   .relleno-aciertos { display: block; height: 100%; background: var(--bien); border-radius: 99px; transition: width 0.3s ease; }
   .chip { width: fit-content; margin: 0 auto; padding: 8px 18px; border-radius: 999px; background: var(--acento-suave); color: var(--acento); font-weight: 650; }
   .confianza { margin-top: 26px; text-align: center; }
+  .casilla { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; font-size: 0.95rem; color: var(--suave, inherit); cursor: pointer; }
+  .casilla input { width: 20px; height: 20px; accent-color: var(--acento, currentColor); cursor: pointer; }
   .pregunta { font-weight: 600; }
   .niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .nivel { background: var(--tarjeta); color: var(--texto); border: 2px solid var(--borde); border-radius: 14px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .nivel b { font-size: 1.3rem; }
-  .nivel span { font-size: 0.8rem; color: var(--suave); }
+  .nivel span { font-size: 0.8rem; color: var(--suave); text-align: center; line-height: 1.25; }
   .nivel:hover { border-color: var(--acento); }
   .campo { margin-bottom: 20px; }
   .campo label { display: block; font-weight: 600; margin-bottom: 6px; }
