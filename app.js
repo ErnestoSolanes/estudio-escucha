@@ -13,6 +13,17 @@
   var azarAuto = L.generador(L.semillaDe("auto-" + (params.get("id") || "0")));
   var narracion = null;
   var cache = {};
+  var MARCA = "G2C3_estado_navegador";
+  function leerMarca() {
+    if (MODO !== "linea") { return ""; }
+    try { return localStorage.getItem(MARCA) || "ninguna"; } catch (e) { return "desconocida"; }
+  }
+  function ponerMarca(valor) {
+    if (MODO !== "linea" || AUTO) { return; }
+    try {
+      if (valor === "completada" || localStorage.getItem(MARCA) !== "completada") { localStorage.setItem(MARCA, valor); }
+    } catch (e) { return; }
+  }
   var sonando = null;
   var bytesAzar = function (n) {
     var b = new Uint8Array(n);
@@ -214,6 +225,7 @@
               orden_bloques: sesion.ordenBloques.join("-"), orden_botones: sesion.ordenBotones.join("-"),
               edad: datos.edad, dificultad_auditiva: datos.dificultad, auriculares: datos.auriculares,
               cuida_bebe: datos.bebe, familiar_autista: datos.familiar, comunicacion_familiar: datos.comunicacion,
+              experiencia_profesional: datos.profesional, sesion_previa_navegador: datos.previa,
               fase: t.fase, bloque: t.bloque, comunicador: t.comunicador, pasada: t.pasada, ensayo: t.ensayo,
               clip_id: t.clip_id, condicion: t.condicion, etiqueta: t.etiqueta, archivo: t.archivo,
               version_estimulos: M.version_estimulos, fecha_hora: ahora() };
@@ -265,6 +277,7 @@
                         ["ninguno", "No uso auriculares"], ["no_sabe", "No lo sé"]]);
     var bebe = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
     var fam = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
+    var pro = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
     var com = selector([["frases", "Habla con frases"], ["palabras", "Usa algunas palabras sueltas"],
                         ["sin_palabras", "Se comunica sobre todo sin palabras (sonidos, gestos o sistemas de comunicación aumentativa)"],
                         ["nr", "Prefiero no responder"]]);
@@ -277,7 +290,7 @@
     b.addEventListener("click", function () {
       var e = parseInt(edad.value, 10);
       if (isNaN(e) || !dif.value || !aur.value ||
-          !bebe.value || !fam.value || (fam.value === "si" && !com.value)) {
+          !bebe.value || !fam.value || (fam.value === "si" && !com.value) || !pro.value) {
         aviso.textContent = "Complete todos los campos, por favor.";
         return;
       }
@@ -287,7 +300,7 @@
         return;
       }
       datos = { edad: e, dificultad: dif.value, auriculares: aur.value, bebe: bebe.value, familiar: fam.value,
-                comunicacion: fam.value === "si" ? com.value : "" };
+                comunicacion: fam.value === "si" ? com.value : "", profesional: pro.value, previa: leerMarca() };
       datos.codigo = L.nuevoCodigo(bytesAzar);
       b.disabled = true;
       b.textContent = "Preparando…";
@@ -308,11 +321,14 @@
             "Por ejemplo, un hijo o hija, un nieto o nieta, un sobrino o sobrina."),
       campo("¿Hay alguna persona autista en su familia cercana?", fam,
             "Por ejemplo, hijo o hija, hermano o hermana, padre o madre, o pareja."),
-      zonaCom, aviso, el("div", { clase: "acciones" }, [b])]);
+      zonaCom,
+      campo("¿Trabaja o ha trabajado con personas que se comunican sin palabras o con muy pocas palabras?", pro,
+            "Por ejemplo, como logopeda, docente de educación especial, terapeuta o en un centro de atención."),
+      aviso, el("div", { clase: "acciones" }, [b])]);
     pantalla(hijos);
     if (AUTO) {
       edad.value = "30"; dif.value = "no"; aur.value = "cascos";
-      bebe.value = "no"; fam.value = "si"; fam.dispatchEvent(new Event("change")); com.value = "palabras";
+      bebe.value = "no"; fam.value = "si"; fam.dispatchEvent(new Event("change")); com.value = "palabras"; pro.value = "no";
       b.click();
     }
   }
@@ -385,6 +401,7 @@
 
   function instruccionesBloque(t) {
     famAciertos = 0; famHechos = 0;
+    ponerMarca("iniciada");
     var b = el("button", { clase: "principal", texto: "Cargando sonidos…", disabled: "true", onclick: siguiente });
     pantalla(cabecera(T.bloque, "bloque", t).concat([el("div", { clase: "acciones" }, [b])]));
     precargar(archivosBloque(t.bloque), function (h, n) {
@@ -469,7 +486,7 @@
     var zonaConf = el("div", { clase: "confianza" });
     var casilla = el("input", { type: "checkbox", id: "sin-voz" });
     casilla.disabled = true;
-    var zonaVoz = el("label", { clase: "casilla", "for": "sin-voz" }, [casilla, el("span", { texto: "No he oído ninguna voz" })]);
+    var zonaVoz = el("label", { clase: "casilla-voz", "for": "sin-voz" }, [casilla, el("span", { texto: "No he oído ninguna voz" })]);
     var botones = botonesRespuesta(function (resp) {
       var rt = Math.round(performance.now() - t0);
       botones.forEach(function (b) { b.disabled = true; b.classList.toggle("elegida", b.getAttribute("data-etiqueta") === resp); });
@@ -517,6 +534,7 @@
         return r.text().then(function (t) { throw new Error(r.status + (t ? " " + t.slice(0, 200) : "")); });
       }
       estado.textContent = "Sus respuestas se han enviado correctamente. Ya puede cerrar esta ventana.";
+      try { localStorage.removeItem("G2C3_fam_" + datos.codigo); localStorage.removeItem("G2C3_fam_" + datos.codigo + "_csv"); } catch (e) {}
       estado.setAttribute("data-envio", "ok");
     }).catch(function (err) {
       estado.textContent = "No se han podido enviar las respuestas (" + err.message + "). Guarde la copia y envíela a " + C.contacto + ", por favor.";
@@ -529,6 +547,7 @@
     var aprobado = hugAciertos >= M.huggins_aprobado ? 1 : 0;
     filas.forEach(function (f) { f.huggins_aciertos = hugAciertos; f.huggins_aprobado = aprobado; });
     var csv = L.aCSV(filas);
+    ponerMarca("completada");
     var prefijo = AUTO ? "PRUEBA_" : "";
     var nombreFichero = prefijo + "G2C3_fam_" + datos.codigo + ".csv";
     try { localStorage.setItem("G2C3_fam_" + datos.codigo + "_csv", csv); } catch (e) {}

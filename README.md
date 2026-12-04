@@ -17,7 +17,7 @@ Nuestra línea de investigación estudia si esto ocurre y en qué medida. Una pa
 La sesión dura unos quince minutos y se hace en un ordenador con auriculares. La aplicación no funciona en móviles ni en tabletas.
 
 1. Lee la información del estudio y da su consentimiento.
-2. Responde a unas preguntas breves sobre su edad, su audición, los auriculares que usa y su experiencia con bebés y con personas autistas. Las preguntas sobre experiencia admiten la respuesta "prefiero no responder".
+2. Responde a unas preguntas breves sobre su edad, su audición, los auriculares que usa y su experiencia con bebés y con personas autistas, también en el ámbito profesional. Las preguntas sobre experiencia admiten la respuesta "prefiero no responder".
 3. Ajusta el volumen con un sonido de referencia.
 4. Hace una comprobación de auriculares basada en el tono de Huggins, un tono que solo se percibe cuando cada oído recibe una señal distinta.
 5. Conoce a la primera persona. Escucha ejemplos de sus sonidos de alegría y de frustración, practica con respuesta inmediata y después identifica sonidos nuevos sin saber si acierta, indicando en cada uno su grado de seguridad y si no ha oído ninguna voz.
@@ -38,6 +38,8 @@ La participación se abrirá cuando el estudio cuente con la aprobación del Com
 ## Datos y privacidad
 
 La aplicación no pide el nombre, el correo ni ningún otro dato identificativo. Al empezar, el navegador genera un código aleatorio de doce caracteres que identifica la sesión. Ese código aparece en la pantalla final, y el participante puede usarlo para pedir la retirada de sus datos.
+
+Para saber si alguien repite el estudio sin tener que preguntárselo, la aplicación deja en el navegador una marca que indica solo si allí ya se empezó o se completó una sesión. La marca no contiene ningún dato personal ni sale del navegador; únicamente se anota en las respuestas si estaba presente. Cuando el envío termina bien, la aplicación borra la copia de seguridad de las respuestas que guardaba en el navegador.
 
 Las respuestas se guardan en un fichero CSV por sesión. Al terminar, el fichero se envía a través de DataPipe a una carpeta privada del equipo de investigación en Google Drive. Las condiciones de conservación y uso de los datos serán las que apruebe el Comité de Ética.
 
