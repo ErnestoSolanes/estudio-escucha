@@ -9,6 +9,7 @@ var CONFIG = {
   contacto: "esolanes@idf.upv.es",
   logos: [
     { archivo: "logos/upv.png", nombre: "Universitat Politècnica de València" },
+    { archivo: "logos/idf.png", nombre: "Instituto de Diseño y Fabricación" },
     { archivo: "logos/micin.svg", nombre: "Gobierno de España, Ministerio de Ciencia, Innovación y Universidades" }
   ]
 };
