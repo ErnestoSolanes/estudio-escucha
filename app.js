@@ -68,6 +68,17 @@
     });
   }
 
+  function verHastaAbajo(nodo) {
+    var quieto = AUTO || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function ajustar(suave) {
+      var alto = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      var falta = nodo.getBoundingClientRect().bottom - alto + 40;
+      if (falta > 1) { window.scrollBy({ top: falta, behavior: suave ? "smooth" : "auto" }); }
+    }
+    requestAnimationFrame(function () { ajustar(!quieto); });
+    setTimeout(function () { ajustar(false); }, 600);
+  }
+
   function actualizarProgreso() {
     if (!sesion) { relleno.style.width = "0%"; return; }
     var conSonido = sesion.ensayos.filter(function (t) { return ["huggins", "ejemplo", "fam", "prueba"].indexOf(t.fase) >= 0; });
@@ -516,7 +527,7 @@
       });
       zonaConf.appendChild(el("p", { clase: "pregunta", texto: "¿Qué seguridad tiene en su respuesta?" }));
       zonaConf.appendChild(el("div", { clase: "niveles" }, niveles));
-      aLaVista(zonaConf);
+      verHastaAbajo(zonaConf);
       if (AUTO) { setTimeout(function () { casilla.checked = azarAuto() < 0.1; niveles[Math.floor(azarAuto() * 4)].click(); }, 1); }
     });
     var p = botonPlay(t.archivo, function () {
