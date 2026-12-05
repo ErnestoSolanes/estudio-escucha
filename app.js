@@ -14,6 +14,7 @@
   var narracion = null;
   var cache = {};
   var MARCA = "G2C3_estado_navegador";
+  var DISPOSITIVO = "";
   function leerMarca() {
     if (MODO !== "linea") { return ""; }
     try { return localStorage.getItem(MARCA) || "ninguna"; } catch (e) { return "desconocida"; }
@@ -67,9 +68,14 @@
 
   function nombre(e) { return M.nombres[e]; }
 
-  function esMovil() {
-    return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ||
-      (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 768);
+  function tipoDispositivo() {
+    var ua = navigator.userAgent || "";
+    var tactil = navigator.maxTouchPoints > 0;
+    var corto = Math.min(screen.width, screen.height);
+    if (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua)) || (/Macintosh/i.test(ua) && tactil)) { return "tableta"; }
+    if (/Mobi|iPhone|iPod|Android/i.test(ua) || (tactil && corto < 600)) { return "movil"; }
+    if (tactil && corto < 1024 && !/Windows|X11|CrOS/i.test(ua)) { return "tableta"; }
+    return "ordenador";
   }
 
   function bajar(f, intentos) {
@@ -225,7 +231,7 @@
               orden_bloques: sesion.ordenBloques.join("-"), orden_botones: sesion.ordenBotones.join("-"),
               edad: datos.edad, dificultad_auditiva: datos.dificultad, auriculares: datos.auriculares,
               cuida_bebe: datos.bebe, familiar_autista: datos.familiar, comunicacion_familiar: datos.comunicacion,
-              experiencia_profesional: datos.profesional, sesion_previa_navegador: datos.previa,
+              experiencia_profesional: datos.profesional, sesion_previa_navegador: datos.previa, dispositivo: DISPOSITIVO,
               fase: t.fase, bloque: t.bloque, comunicador: t.comunicador, pasada: t.pasada, ensayo: t.ensayo,
               clip_id: t.clip_id, condicion: t.condicion, etiqueta: t.etiqueta, archivo: t.archivo,
               version_estimulos: M.version_estimulos, fecha_hora: ahora() };
@@ -235,11 +241,7 @@
   }
 
   function bienvenida() {
-    if (MODO === "linea" && esMovil() && !AUTO) {
-      pantalla([el("h1", { texto: "Use un ordenador, por favor" }),
-        el("p", { texto: "Este estudio necesita un ordenador y auriculares. Abra este mismo enlace desde un ordenador." })]);
-      return;
-    }
+    DISPOSITIVO = tipoDispositivo();
     var b = el("button", { clase: "principal", texto: "Comenzar", onclick: consentimiento });
     pantalla(cabecera(T.bienvenida, "bienvenida").concat([
       el("p", { clase: "nota", texto: "Duración aproximada: " + C.duracion_estimada_min + " minutos." }),
@@ -358,7 +360,7 @@
     var p = botonPlay(M.calibracion, function () { sig.disabled = false; p.boton.disabled = false; }, "Escuchar el sonido de referencia",
                       function () { sig.disabled = false; });
     pantalla([el("h1", { texto: "Ajuste del volumen" }),
-      el("p", { texto: "Póngase los auriculares. Pulse el botón y ajuste el volumen del ordenador para que el ruido se oiga con claridad pero resulte cómodo. Puede escucharlo las veces que quiera. Después no cambie el volumen." }),
+      el("p", { texto: "Busque un lugar tranquilo y póngase los auriculares. Si puede, use auriculares con cable y desactive la cancelación de ruido. Pulse el botón y ajuste el volumen del dispositivo para que el ruido se oiga con claridad pero resulte cómodo. Puede escucharlo las veces que quiera. Después no cambie el volumen." }),
       p.nodo, el("div", { clase: "acciones" }, [sig])]);
     if (AUTO) { p.boton.click(); setTimeout(function () { sig.click(); }, 5); }
   }

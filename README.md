@@ -14,7 +14,7 @@ Nuestra línea de investigación estudia si esto ocurre y en qué medida. Una pa
 
 ## Qué hace el participante
 
-La sesión dura unos quince minutos y se hace en un ordenador con auriculares. La aplicación no funciona en móviles ni en tabletas.
+La sesión dura unos quince minutos y se puede hacer en un ordenador, una tableta o un móvil. El único requisito es usar auriculares, y una prueba al principio comprueba que se llevan puestos. La aplicación anota el tipo de dispositivo (ordenador, tableta o móvil) para poder comprobar en el análisis que no influye en los resultados.
 
 1. Lee la información del estudio y da su consentimiento.
 2. Responde a unas preguntas breves sobre su edad, su audición, los auriculares que usa y su experiencia con bebés y con personas autistas, también en el ámbito profesional. Las preguntas sobre experiencia admiten la respuesta "prefiero no responder".

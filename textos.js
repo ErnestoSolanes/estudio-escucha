@@ -4,7 +4,7 @@ var TEXTOS = {
     parrafos: [
       "Gracias por su interés. Este estudio forma parte de una investigación de la Universitat Politècnica de València sobre cómo afectan las tecnologías de reducción de ruido, como las que usan las videollamadas o algunos audífonos, a los sonidos con los que se comunican personas que hablan muy poco o nada.",
       "Escuchará sonidos reales de dos personas que se comunican sin palabras. Primero aprenderá a distinguir si un sonido expresa alegría o frustración, y después le pediremos que los reconozca. Algunos sonidos habrán pasado por un procesado de audio. No hay respuestas buenas ni malas, nos interesa cómo los percibe.",
-      "La sesión dura unos quince minutos. Necesita auriculares y un lugar tranquilo. Su participación es voluntaria y anónima, y puede dejarla en cualquier momento."
+      "La sesión dura unos quince minutos. Puede hacerla en un ordenador, una tableta o un móvil, siempre con auriculares y en un lugar tranquilo. Su participación es voluntaria y anónima, y puede dejarla en cualquier momento."
     ]
   },
   auriculares: {
