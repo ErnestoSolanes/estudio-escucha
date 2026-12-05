@@ -55,6 +55,19 @@
     actualizarProgreso();
   }
 
+  function aLaVista(nodo) {
+    requestAnimationFrame(function () {
+      var r = nodo.getBoundingClientRect();
+      var cab = document.querySelector("header.barra");
+      var arriba = cab && getComputedStyle(cab).position === "sticky" ? cab.offsetHeight : 0;
+      var falta = Math.min(r.bottom - window.innerHeight + 16, r.top - arriba - 8);
+      if (r.bottom > window.innerHeight - 4 && falta > 0) {
+        var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollBy({ top: falta, behavior: quieto || AUTO ? "auto" : "smooth" });
+      }
+    });
+  }
+
   function actualizarProgreso() {
     if (!sesion) { relleno.style.width = "0%"; return; }
     var conSonido = sesion.ensayos.filter(function (t) { return ["huggins", "ejemplo", "fam", "prueba"].indexOf(t.fase) >= 0; });
@@ -456,9 +469,11 @@
       registrar(t, { respuesta: resp, correcto: ok ? 1 : 0, rt_ms: rt, reescucha: ok ? 0 : 1 });
       if (ok) {
         zonaRetro.appendChild(el("p", { clase: "bien", texto: "Correcto" }));
+        aLaVista(zonaRetro);
         setTimeout(siguiente, AUTO ? 1 : 650);
       } else {
         zonaRetro.appendChild(el("p", { clase: "mal", texto: "Era " + nombre(t.etiqueta).toLowerCase() + ". Escúchelo otra vez." }));
+        aLaVista(zonaRetro);
         p.boton.classList.add("sonando");
         reproducir(t.archivo, function () {
           p.boton.classList.remove("sonando");
@@ -501,6 +516,7 @@
       });
       zonaConf.appendChild(el("p", { clase: "pregunta", texto: "¿Qué seguridad tiene en su respuesta?" }));
       zonaConf.appendChild(el("div", { clase: "niveles" }, niveles));
+      aLaVista(zonaConf);
       if (AUTO) { setTimeout(function () { casilla.checked = azarAuto() < 0.1; niveles[Math.floor(azarAuto() * 4)].click(); }, 1); }
     });
     var p = botonPlay(t.archivo, function () {

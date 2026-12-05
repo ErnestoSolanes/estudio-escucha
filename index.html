@@ -89,12 +89,29 @@
   .error { color: var(--mal); font-weight: 600; min-height: 1.2em; }
   .oculto { display: none; }
   pre#csv { white-space: pre-wrap; font-size: 11px; }
-  @media (max-width: 640px) { html { font-size: 17px; } .tarjeta { padding: 28px 22px; } .niveles { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px), (max-height: 520px) { html { font-size: 17px; } .tarjeta { padding: 28px 22px; } .niveles { grid-template-columns: repeat(2, 1fr); }
     header.barra { padding: 10px 14px 8px; }
     .fila-cabecera { flex-wrap: wrap; gap: 8px; }
     header.barra .titulo { white-space: nowrap; }
     .logos { gap: 8px; padding: 3px 8px; max-width: 100%; }
-    .logos img { height: 26px; min-width: 0; } }
+    .logos img { height: 26px; min-width: 0; }
+    header.barra { position: static; }
+    main { margin: 8px auto 40px; padding: 0 10px; }
+    .tarjeta { padding: 18px 16px 22px; }
+    .fase { margin-bottom: 6px; }
+    .marcador { gap: 10px; white-space: nowrap; }
+    .barra-aciertos { width: 90px; }
+    .zona-play { margin: 22px 0 18px; }
+    .play { width: 96px; height: 96px; }
+    .play svg { width: 42px; height: 42px; }
+    .aviso-audio { margin-top: 6px; }
+    .opciones { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opcion { padding: 18px 8px; font-size: 1.15rem; }
+    .retro { min-height: 2.6rem; margin-top: 12px; }
+    .casilla-voz { margin-top: 12px; }
+    .confianza { margin-top: 14px; }
+    .pregunta { margin-bottom: 8px; }
+    .nivel { padding: 8px 4px; } }
 </style>
 </head>
 <body>
