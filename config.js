@@ -10,8 +10,7 @@ var CONFIG = {
   logos: [
     { archivo: "logos/upv.png", nombre: "Universitat Politècnica de València" },
     { archivo: "logos/idf.png", nombre: "Instituto de Diseño y Fabricación" },
-    { archivo: "logos/aiju.svg", nombre: "AIJU Instituto Tecnológico de Producto Infantil y Ocio" },
-    { archivo: "logos/micin.svg", nombre: "Gobierno de España, Ministerio de Ciencia, Innovación y Universidades" }
+    { archivo: "logos/aiju.svg", nombre: "AIJU Instituto Tecnológico de Producto Infantil y Ocio" }
   ]
 };
 if (typeof module !== "undefined") { module.exports = CONFIG; }

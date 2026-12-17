@@ -107,7 +107,7 @@
                   "auriculares", "cuida_bebe", "familiar_autista", "comunicacion_familiar", "experiencia_profesional", "sesion_previa_navegador", "dispositivo",
                   "fase", "bloque", "comunicador", "pasada", "ensayo", "clip_id", "condicion", "etiqueta",
                   "respuesta", "correcto", "confianza", "rt_ms", "reescucha", "sin_voz", "error_audio", "archivo", "huggins_aciertos",
-                  "huggins_aprobado", "version_estimulos", "fecha_hora"];
+                  "huggins_aprobado", "version_estimulos", "version_consentimiento", "consentimiento_fecha_hora", "fecha_hora"];
 
   function campoCSV(x) {
     if (x === undefined || x === null) { return ""; }

@@ -15,6 +15,7 @@
   var cache = {};
   var MARCA = "G2C3_estado_navegador";
   var DISPOSITIVO = "";
+  var HORA_CONSENTIMIENTO = "";
   function leerMarca() {
     if (MODO !== "linea") { return ""; }
     try { return localStorage.getItem(MARCA) || "ninguna"; } catch (e) { return "desconocida"; }
@@ -258,7 +259,8 @@
               experiencia_profesional: datos.profesional, sesion_previa_navegador: datos.previa, dispositivo: DISPOSITIVO,
               fase: t.fase, bloque: t.bloque, comunicador: t.comunicador, pasada: t.pasada, ensayo: t.ensayo,
               clip_id: t.clip_id, condicion: t.condicion, etiqueta: t.etiqueta, archivo: t.archivo,
-              version_estimulos: M.version_estimulos, fecha_hora: ahora() };
+              version_estimulos: M.version_estimulos, version_consentimiento: T.consentimiento.version,
+              consentimiento_fecha_hora: HORA_CONSENTIMIENTO, fecha_hora: ahora() };
     Object.keys(extra || {}).forEach(function (k) { f[k] = extra[k]; });
     filas.push(f);
     try { localStorage.setItem("G2C3_fam_" + datos.codigo, JSON.stringify(filas)); } catch (e) { return; }
@@ -274,16 +276,40 @@
   }
 
   function consentimiento() {
-    var casilla = el("input", { type: "checkbox", id: "acepto" });
-    var b = el("button", { clase: "principal", texto: "Acepto y continúo", disabled: "true", onclick: formulario });
-    casilla.addEventListener("change", function () { b.disabled = !casilla.checked; });
-    pantalla([el("h1", { texto: "Información y consentimiento" }),
-      el("div", { clase: "caja-texto" }, [
-        el("p", { texto: "[Hoja de información para participantes y consentimiento informado. Texto pendiente de aprobación por el Comité de Ética de la " + C.institucion + ".]" }),
-        el("p", { texto: "Contacto: " + C.contacto })]),
-      el("label", { clase: "casilla", "for": "acepto" }, [casilla, el("span", { texto: "He leído la información y acepto participar." })]),
-      el("div", { clase: "acciones" }, [b])]);
-    if (AUTO) { casilla.checked = true; b.disabled = false; b.click(); }
+    var TC = T.consentimiento;
+    var b = el("button", { clase: "principal", texto: "Acepto y continúo", disabled: "true", onclick: function () {
+      HORA_CONSENTIMIENTO = ahora();
+      formulario();
+    } });
+    var cuerpo = [];
+    TC.secciones.forEach(function (sec) {
+      cuerpo.push(el("h3", { clase: "seccion-consentimiento", texto: sec.titulo }));
+      sec.parrafos.forEach(function (p) {
+        if (Array.isArray(p)) {
+          cuerpo.push(el("ul", {}, p.map(function (x) { return el("li", { texto: x }); })));
+        } else {
+          cuerpo.push(el("p", { texto: p }));
+        }
+      });
+    });
+    var casillas = [];
+    var bloques = TC.consentimientos.map(function (c, k) {
+      var cas = el("input", { type: "checkbox", id: k === 0 ? "acepto" : "acepto-datos" });
+      casillas.push(cas);
+      return el("div", { clase: "bloque-consentimiento" }, [
+        el("h3", { clase: "seccion-consentimiento", texto: c.titulo }),
+        el("p", { texto: c.texto }),
+        el("label", { clase: "casilla", "for": cas.id }, [cas, el("span", { texto: c.casilla })])]);
+    });
+    casillas.forEach(function (c) {
+      c.addEventListener("change", function () { b.disabled = !casillas.every(function (x) { return x.checked; }); });
+    });
+    pantalla([el("h1", { texto: TC.titulo }),
+      el("div", { clase: "caja-texto consentimiento" }, cuerpo),
+      el("h2", { clase: "titulo-consentimiento", texto: "Consentimiento informado" })].concat(bloques).concat([
+      el("p", { clase: "nota", texto: TC.nota + " Versión " + TC.version + "." }),
+      el("div", { clase: "acciones" }, [b])]));
+    if (AUTO) { casillas.forEach(function (c) { c.checked = true; }); b.disabled = false; b.click(); }
   }
 
   function campo(etq, control, ayuda) {
@@ -298,9 +324,9 @@
   function formulario() {
     if (AUTO && PARAR === "formulario") { AUTO = false; }
     var edad = el("input", { type: "number", min: "18", max: "99", inputmode: "numeric" });
-    var dif = selector([["no", "No"], ["si", "Sí"]]);
+    var dif = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
     var aur = selector([["cascos", "Cascos que cubren la oreja"], ["boton", "Auriculares de botón o intraurales"],
-                        ["ninguno", "No uso auriculares"], ["no_sabe", "No lo sé"]]);
+                        ["ninguno", "No uso auriculares"], ["no_sabe", "No lo sé"], ["nr", "Prefiero no responder"]]);
     var bebe = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
     var fam = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);
     var pro = selector([["no", "No"], ["si", "Sí"], ["nr", "Prefiero no responder"]]);

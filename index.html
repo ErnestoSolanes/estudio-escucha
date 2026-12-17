@@ -85,8 +85,15 @@
   input[type=number], select { width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--borde); background: var(--tarjeta); color: var(--texto); }
   .separador { border-top: 1px solid var(--borde); margin: 26px 0 18px; padding-top: 16px; }
   .caja-texto { background: var(--fondo); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
+  .consentimiento h3.seccion-consentimiento { font-size: 1.02rem; margin: 18px 0 6px; }
+  .consentimiento h3.seccion-consentimiento:first-child { margin-top: 0; }
+  .consentimiento p { font-size: 0.95rem; line-height: 1.5; margin: 0 0 10px; }
+  .consentimiento ul { margin: 0 0 10px; padding-left: 22px; font-size: 0.95rem; line-height: 1.5; }
+  h2.titulo-consentimiento { text-align: left; margin: 8px 0 10px; }
+  .bloque-consentimiento { margin-bottom: 18px; }
+  .bloque-consentimiento p { font-size: 0.95rem; line-height: 1.5; margin: 0 0 10px; }
   .casilla { display: flex; gap: 12px; align-items: flex-start; font-weight: 600; cursor: pointer; }
-  .casilla input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--acento); }
+  .casilla input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--acento); flex-shrink: 0; }
   .error { color: var(--mal); font-weight: 600; min-height: 1.2em; }
   .oculto { display: none; }
   pre#csv { white-space: pre-wrap; font-size: 11px; }
