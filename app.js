@@ -307,7 +307,6 @@
     pantalla([el("h1", { texto: TC.titulo }),
       el("div", { clase: "caja-texto consentimiento" }, cuerpo),
       el("h2", { clase: "titulo-consentimiento", texto: "Consentimiento informado" })].concat(bloques).concat([
-      el("p", { clase: "nota", texto: TC.nota + " Versión " + TC.version + "." }),
       el("div", { clase: "acciones" }, [b])]));
     if (AUTO) { casillas.forEach(function (c) { c.checked = true; }); b.disabled = false; b.click(); }
   }

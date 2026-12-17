@@ -83,8 +83,7 @@ var TEXTOS = {
         "texto": "Comprendo que la UPV tratará, exclusivamente para este estudio, los datos indicados en la información anterior, y que puedo ejercer mis derechos en los términos descritos.",
         "casilla": "Consiento expresamente el tratamiento de mis datos para las finalidades descritas, incluidos los relativos a mi salud auditiva."
       }
-    ],
-    "nota": "Solo se puede iniciar el estudio con las dos casillas marcadas. La aplicación registra la aceptación con el código de participación, la fecha y la hora, y la versión de este documento."
+    ]
   },
   auriculares: {
     titulo: "Comprobación de auriculares",
