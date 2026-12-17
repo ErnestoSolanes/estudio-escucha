@@ -1,6 +1,6 @@
 # Estudio de escucha
 
-Aplicación web de un experimento de percepción auditiva del Instituto de Diseño y Fabricación (IDF) de la Universitat Politècnica de València. Los participantes aprenden a reconocer sonidos reales de personas que se comunican sin palabras y después los identifican, unas veces en su versión original y otras después de pasar por un procesado de audio.
+Aplicación web de un experimento de percepción auditiva del Instituto de Diseño y Fabricación (IDF) de la Universitat Politècnica de València, en colaboración con AIJU, Instituto Tecnológico de Producto Infantil y Ocio. Los participantes aprenden a reconocer sonidos reales de personas que se comunican sin palabras y después los identifican, unas veces en su versión original y otras después de pasar por un procesado de audio.
 
 La aplicación está publicada en https://ernestosolanes.github.io/estudio-escucha/.
 

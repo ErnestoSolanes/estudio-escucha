@@ -28,6 +28,7 @@
   .logos { display: flex; gap: 12px; align-items: center; background: #ffffff; border-radius: 12px; padding: 4px 10px; }
   .logos:empty { display: none; }
   .logos img { height: 44px; width: auto; display: block; }
+  @media (max-width: 1000px) { .fila-cabecera { flex-wrap: wrap; } .logos img { height: 34px; } }
   .progreso { height: 6px; background: var(--borde); border-radius: 99px; margin-top: 8px; overflow: hidden; }
   #progreso-relleno { display: block; height: 100%; width: 0; background: var(--acento); border-radius: 99px; transition: width 0.4s ease; }
   main { max-width: 820px; margin: 12px auto 60px; padding: 0 20px; }
